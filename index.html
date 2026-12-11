@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#19352f">
+  <title>your calendar</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="calendar.css">
+</head>
+<body>
+  <div class="app-shell"><button type="button" id="mobile-menu" aria-label="사이드바 열기 또는 접기">☰</button>
+    <aside class="sidebar" aria-label="주요 메뉴">
+      <div class="brand-row">
+        <div>
+          <h1>your calendar</h1>
+          
+        </div>
+      </div>
+
+      <button class="primary-button full" id="open-add" type="button">
+        <span aria-hidden="true">＋</span> 새 일정 기록
+      </button>
+
+      <nav class="main-nav" aria-label="보기 전환">
+        <button class="nav-item active" data-view="calendar" type="button"><span>▦</span> 캘린더</button>
+        <button class="nav-item" data-view="archive" type="button"><span>✓</span> 완료 기록</button>
+      </nav>
+
+      <div class="sidebar-section">
+        <div class="section-heading">
+          <span>일정 영역</span>
+          <button class="icon-button" id="open-settings" type="button" aria-label="분류와 화면 설정">⚙</button>
+        </div>
+        <div id="category-filters" class="category-list"></div>
+      </div>
+
+      <div class="sidebar-footer">
+        <button type="button" class="quiet-button full" id="backup-calendar">JSON 백업 저장</button>
+        <button type="button" class="quiet-button full" id="restore-calendar">JSON 백업 복원</button>
+        <input id="backup-file" type="file" accept=".json,application/json" hidden>
+        <button type="button" class="quiet-button full" id="templates-library">저장한 템플릿 보기</button>
+        <button class="quiet-button full" id="save-image" type="button">이번 달 PNG 저장</button>
+        <button class="quiet-button full" id="account-action">Google 로그인</button>
+        <p id="account-status" role="status">게스트 · 이 브라우저에 자동 저장</p>
+      </div>
+    </aside>
+
+    <main class="workspace">
+
+
+      <section id="calendar-view">
+        <div class="boards">          <section class="day-panel" aria-live="polite">
+            <div class="day-panel-heading">
+              <div>
+                <p class="eyebrow">SELECTED DAY</p>
+                <h3 id="selected-day-title">오늘</h3>
+              </div>
+              <span id="selected-day-count" class="count-pill">0</span>
+            </div>
+            <div id="day-events" class="day-events"></div>
+            <div class="gentle-nudge" id="daily-nudge" hidden>
+              <span aria-hidden="true">✦</span>
+              <div>
+                <strong>잊지 말고 천천히</strong>
+                <p id="nudge-text"></p>
+              </div>
+            </div>
+          </section>
+        <section><div class="check-heading"><h3>주기적으로 확인</h3>        </div><div id="checks"></div><button id="new-check">＋ 확인 일정 등록</button></section><section id="later-board"><h3>언젠가는 해야 할 일</h3><div id="later-list"></div><button id="new-later">＋ 할 일 등록</button></section></div>
+        <button id="quick-add" aria-label="선택 날짜에 일정 추가">＋</button>
+        <section id="reminders" aria-label="미완료 마감 알림"></section>
+
+
+        <div class="content-grid">
+          <section class="calendar-card" aria-label="월간 캘린더">
+            <div class="calendar-heading">
+              <div>
+                <p class="eyebrow">MONTHLY VIEW</p>
+                <h3 id="month-title"></h3>
+              </div>
+              <div class="month-controls" id="month-controls">
+          <button class="icon-button bordered" id="prev-month" type="button" aria-label="이전 달">‹</button>
+          <button class="today-button" id="go-today" type="button">오늘</button>
+          <button class="icon-button bordered" id="next-month" type="button" aria-label="다음 달">›</button>
+        </div><div class="month-stats">이번 달 일정 <strong id="monthly-count"></strong>개 · 월 고정비 <strong id="monthly-cost"></strong></div>
+            </div>
+            <div class="weekday-row" aria-hidden="true">
+              <span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span>
+            </div>
+            <div id="calendar-grid" tabindex="0" aria-label="달력. 위아래 방향키로 주 이동" class="calendar-grid"></div>
+          </section>
+
+<aside class="day-panel group-panel"><h3>일정 그룹</h3><div id="groups"></div>        <button type="button" class="quiet-button full" id="new-group">＋ 새 그룹 추가하기</button></aside>
+        </div>
+
+      </section>
+
+      <section id="archive-view" class="archive-view" hidden>
+        <div class="archive-intro">
+          <p class="eyebrow">TIME ARCHIVE</p>
+          <h3>지운 일정 대신, 쌓인 시간을 돌아봅니다.</h3>
+          <p>완료한 일정과 그때 남긴 평가를 한곳에서 확인하세요.</p>
+        </div>
+        <div id="archive-list" class="archive-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="event-modal" hidden>
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="event-modal-title">
+      <div class="modal-header">
+        <div>
+          <p class="eyebrow">NEW RECORD</p>
+          <h2 id="event-modal-title">새 일정 기록</h2>
+        </div>
+        <button class="icon-button close-modal" type="button" aria-label="닫기">×</button>
+      </div>
+      <form id="event-form">
+        <label class="field full-field">템플릿<select id="template"></select></label>
+        <label class="field full-field">일정 이름
+          <input id="event-title" name="title" required maxlength="60" placeholder="예: 프로젝트 중간 발표 준비">
+        </label>
+        <div class="type-tabs" id="type-tabs"><input type="hidden" id="event-type" name="type"><button type="button" data-type="period">일정 기간 동안 진행</button><button type="button" data-type="deadline">데드라인이 명확함</button><button type="button" data-type="recurring">주기적으로 체크해야 함</button><button type="button" data-type="someday">언젠가는 해야 함</button></div><div class="form-grid">
+          <label class="field">일정 영역
+            <span class="category-picker"><span id="chosen-icon"></span><select id="event-category" name="category"></select></span>
+          </label>
+          
+        </div>
+        <div id="date-fields" class="form-grid"></div>
+        <div id="creation-options"></div>
+        <datalist id="palette"><option value="#e89b9b"></option><option value="#ffba77"></option><option value="#f6db72"></option><option value="#75c5a1"></option><option value="#85b9ef"></option><option value="#b49be2"></option><option value="#e69ac8"></option><option value="#888888"></option><option value="#ffff00"></option><option value="#adff00"></option><option value="#00ff66"></option><option value="#00ffd5"></option><option value="#00e5ff"></option><option value="#ff00ff"></option><option value="#ff397e"></option><option value="#ff6600"></option><option value="#761cff"></option><option value="#2364ff"></option><option value="#ffffff"></option><option value="#222222"></option><option value="#a7ffeb"></option><option value="#ffb3ff"></option><option value="#faec9f"></option><option value="#aaaaff"></option></datalist>
+        <label class="field full-field">메모
+          <textarea id="event-description" name="description" rows="3" maxlength="240" placeholder="준비할 것, 기억할 맥락을 적어두세요."></textarea>
+        </label>
+        <label class="check-field">
+          <input id="is-subscription" type="checkbox">
+          <span>매달 내는 구독 또는 고정비예요</span>
+        </label>
+        <label class="field full-field" id="cost-field" hidden>월 금액
+          <div class="input-suffix"><input id="monthly-cost-input" type="number" min="0" step="100" placeholder="0"><span>원</span></div>
+        </label>
+        <p class="form-error" id="form-error" role="alert"></p>
+        <div id="edit-review" hidden><label class="field">완료 평가<select id="edit-rating"><option>괜찮았어요</option><option>수월했어요</option><option>버거웠어요</option></select></label><label class="field">회고 메모<textarea id="edit-note" maxlength="240"></textarea></label></div>
+        <div class="modal-actions">
+          
+          <button class="primary-button" type="submit">일정 저장</button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="feedback-modal" hidden>
+    <section class="modal compact-modal" role="dialog" aria-modal="true" aria-labelledby="feedback-title">
+      <div class="modal-header">
+        <div>
+          <p class="eyebrow">LOOK BACK</p>
+          <h2 id="feedback-title">이 일정을 마쳤어요</h2>
+        </div>
+        <button class="icon-button close-feedback" type="button" aria-label="닫기">×</button>
+      </div>
+      <form id="feedback-form">
+        <input type="hidden" id="feedback-event-id">
+        <label class="field full-field">실제 완료일<input type="date" id="completion-date" required></label>
+        <fieldset class="rating-field">
+          <legend>진행은 어땠나요?</legend>
+          <div class="rating-options">
+            <label><input type="radio" name="rating" value="수월했어요"><span>수월했어요</span></label>
+            <label><input type="radio" name="rating" value="괜찮았어요" checked><span>괜찮았어요</span></label>
+            <label><input type="radio" name="rating" value="버거웠어요"><span>버거웠어요</span></label>
+          </div>
+        </fieldset>
+        <label class="field full-field">다음의 나에게 남길 말
+          <textarea id="feedback-note" rows="3" maxlength="240" placeholder="잘된 점이나 다음에 바꾸고 싶은 점"></textarea>
+        </label>
+        <div class="modal-actions">
+          
+          <button class="primary-button" type="submit">완료 기록 저장</button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="settings-modal" hidden>
+    <section class="modal compact-modal" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+      <div class="modal-header">
+        <div><p class="eyebrow">MY CALENDAR</p><h2 id="settings-title">화면과 분류 설정</h2></div>
+        <button class="icon-button close-settings" type="button" aria-label="닫기">×</button>
+      </div>
+      <div class="settings-block">
+        <label class="field">글꼴
+          <select id="font-setting">
+            <option value="sans">단정한 고딕</option>
+            <option value="serif">차분한 명조</option>
+            <option value="rounded">부드러운 고딕</option>
+          </select>
+        </label>
+        <label class="field">강조색
+          <input id="color-setting" type="color" value="#d65c3a">
+        </label>
+      </div>
+      <div class="settings-block stacked">
+        <div><strong>나만의 일정 영역</strong><p>영역을 추가하거나 삭제할 수 있어요.</p></div>
+        <div class="inline-add"><input id="new-category-name" maxlength="18" placeholder="예: 건강 관리"><input id="new-category-color" type="color" value="#7b6ba8"><button class="quiet-button" id="add-category" type="button">추가</button></div>
+        <div id="custom-category-list" class="custom-category-list"></div>
+      </div>
+      
+    </section>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+  <script src="backup.js"></script>
+  <script src="firebase-config.js"></script>
+  <script src="account.js"></script>
+</body>
+</html>
